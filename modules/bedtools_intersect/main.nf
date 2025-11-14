@@ -1,7 +1,21 @@
 #!/usr/bin/env nextflow
 
 process BEDTOOLS_INTERSECT {
-    
+    label 'process_low'
+    container "ghcr.io/bf528/bedtools:latest"
+    publishDir params.outdir, mode: 'copy'
+
+    input:
+    tuple path(bed1), path(bed2)
+
+    output:
+    path("repr_peaks.bed")
+
+
+    script:
+    """
+    intersectBed -a ${bed1} -b ${bed2} -f 0.5 -F 0.5 > repr_peaks.bed                
+    """
 
     stub:
     """

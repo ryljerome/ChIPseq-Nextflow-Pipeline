@@ -1,8 +1,20 @@
 #!/usr/bin/env nextflow
 
 process PLOTPROFILE {
-    
+    label 'process_high'
+    container "ghcr.io/bf528/deeptools:latest"
+    publishDir params.outdir, mode:'copy'
 
+    input:
+    tuple val(sample_id), path(matrix)
+
+    output:
+    path("*_signal_coverage.png")
+
+    shell:
+    """ 
+    plotProfile -m ${matrix} -o ${sample_id}_signal_coverage.png
+    """
 
     stub:
     """
