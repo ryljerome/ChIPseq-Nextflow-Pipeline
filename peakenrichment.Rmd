@@ -1,0 +1,47 @@
+# Genomic Regions Enrichment of Annotations Tool (GREAT)
+```{r} 
+# install directly from github for latest version
+library(devtools)
+install_github("jokergoo/rGREAT")
+
+```
+
+# make annotated peaks txt file into 3-column bed file containing chr, start, end
+
+```{r}
+annotated_peaks <- read.table('results/annotated_peaks.txt', header = TRUE, sep = "\t")
+
+# extract 3 col
+peaks_bed <- annotated_peaks[, c("Chr", "Start", "End")]
+
+# remove header
+write.table(
+  peaks_bed,
+  file = "GREAT_peaks.bed",
+  sep = "\t",
+  row.names = FALSE,
+  col.names = FALSE,
+  quote=FALSE)    # remove quotes from chr names
+
+```
+
+# run great
+
+```{r}
+library(rGREAT)
+
+job <- submitGreatJob("GREAT_peaks.bed", genome = "hg38")    # online GREAT analysis
+tb <- getEnrichmentTables(job, download_by = 'tsv')
+```
+
+```{r}
+# download tables as tsv files for further processing
+for (n in names(tb)) {
+  write.table(tb[[n]],
+              file = paste0(n, ".tsv"),
+              sep = "\t",
+              quote = FALSE,
+              row.names = FALSE)
+}
+
+```
