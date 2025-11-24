@@ -45,3 +45,88 @@ for (n in names(tb)) {
 }
 
 ```
+
+# visualization of results
+
+```{r}
+
+library(ggplot2)
+library(dplyr)
+library(stringr)
+```
+
+```{r}
+# extract fold enrich values by most significant
+process_GO <- function(df, ont) {
+  df$RegionFoldEnrich <- as.numeric(df$RegionFoldEnrich)
+  df$HyperFdrQ      <- as.numeric(df$HyperFdrQ)
+  
+  df <- df[df$HyperFdrQ < 0.05, ]                             # keep significant only
+  df <- df[order(df$RegionFoldEnrich, decreasing = TRUE), ]   # sort by highest enrichment
+  df <- head(df, 10)                                          # keep top 10
+  df$Ontology <- ont
+  return(df)
+}
+
+bp <- process_GO(tb$`GO Biological Process`, "BP")
+cc <- process_GO(tb$`GO Cellular Component`, "CC")
+mf <- process_GO(tb$`GO Molecular Function`, "MF")
+
+# combine all groups
+all_GO <- rbind(bp, cc, mf)
+
+ontology_colors <- c(
+  "BP" = "green4",
+  "CC" = "indianred",
+  "MF" = "dodgerblue3"
+)
+
+# plotting
+p <- ggplot(all_GO, aes(x = reorder(Desc, RegionFoldEnrich),
+                        y = log2(RegionFoldEnrich),
+                        fill = Ontology)) +
+  geom_col() +
+  coord_flip() +   ## horizontal bars
+  scale_fill_manual(values = ontology_colors) +
+  labs(
+    title = "Most Significantly Enriched GO Terms",
+    x = "",
+    y = "log2(Region Fold Enrichment)"
+  ) +
+  theme_bw(base_size = 14) +
+  theme(
+    legend.title = element_blank(),
+    axis.text.y = element_text(size = 10),
+    plot.title = element_text(face = "bold", hjust = 0.5)
+  )
+
+```
+
+```{r}
+p <- p + theme(axis.text.y = element_text(size=15))
+
+ggsave("region_fold_enrich.png", plot=p, width = 23, height = 15, units = "in", dpi = 300)
+```
+
+```{r}
+png("region_gene_association.png", width=2000, height=1400, res=200)
+plotRegionGeneAssociationGraphs(job)
+dev.off()
+
+png("MFvolcano.png", width=1500, height=1400, res=200)
+plotVolcano(job, "GO Molecular Function")
+dev.off()
+
+png("BPvolcano.png", width=1500, height=1400, res=200)
+plotVolcano(job, "GO Biological Process")
+dev.off()
+
+png("CCvolcano.png", width=1500, height=1400, res=200)
+plotVolcano(job, "GO Cellular Component")
+dev.off()
+
+```
+
+```{r}
+sessionInfo()
+```

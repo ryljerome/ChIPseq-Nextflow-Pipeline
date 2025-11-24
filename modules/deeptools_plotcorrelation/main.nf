@@ -13,7 +13,7 @@ process PLOTCORRELATION {
 
     script:
     """
-    plotCorrelation -in ${matrix} -c spearman -p heatmap -o correlation_plot.png --colorMap "coolwarm" --plotNumbers
+    plotCorrelation -in ${matrix} -c pearson -p heatmap -o correlation_plot.png --colorMap "coolwarm" --plotNumbers
     """
 
     stub:
