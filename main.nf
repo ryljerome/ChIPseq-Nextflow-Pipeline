@@ -124,6 +124,5 @@ workflow {
     // finding enriched motifs in reproducible and filtered peaks
     FIND_MOTIFS_GENOME(BEDTOOLS_REMOVE.out, params.genome)
 
-    TRIM.out.fastq.view()
 
 }   
